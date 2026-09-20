@@ -11,6 +11,11 @@
       <summary>Display mode</summary>
       <description>How to display usage in the panel: 'text' for percentage text, 'bar' for a progress bar, or 'both' for both</description>
     </key>
+    <key name="reset-format" type="s">
+      <default>'time'</default>
+      <summary>Reset format</summary>
+      <description>How to show reset time: 'relative' for "Resets in X hours", 'time' for "Resets at HH:MM", or 'both' for "Resets in X hours at HH:MM"</description>
+    </key>
     <key name="icon-style" type="s">
       <default>'color'</default>
       <summary>Icon style</summary>

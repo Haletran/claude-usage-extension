@@ -68,6 +68,27 @@ export default class ClaudeUsagePreferences extends ExtensionPreferences {
 
         displayGroup.add(displayModeRow);
 
+        const resetFormatRow = new Adw.ComboRow({
+            title: 'Reset Format',
+            subtitle: 'How to show reset time in the menu',
+        });
+
+        const resetFormatModel = new Gtk.StringList();
+        resetFormatModel.append('Resets in X hours');
+        resetFormatModel.append('Resets at HH:MM');
+        resetFormatModel.append('Resets in X hours at HH:MM');
+        resetFormatRow.set_model(resetFormatModel);
+
+        const currentResetFormat = settings.get_string('reset-format');
+        const resetFormatIndex = currentResetFormat === 'time' ? 1 : currentResetFormat === 'both' ? 2 : 0;
+        resetFormatRow.set_selected(resetFormatIndex);
+
+        resetFormatRow.connect('notify::selected', () => {
+            const selected = resetFormatRow.get_selected();
+            const formats = ['relative', 'time', 'both'];
+            settings.set_string('reset-format', formats[selected]);
+        });
+
         const iconStyleRow = new Adw.ComboRow({
             title: 'Icon Style',
             subtitle: 'Use a color or monochrome icon in the panel',
