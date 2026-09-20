@@ -72,6 +72,10 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
                 this._recreateSession();
             } else if (key === 'icon-style') {
                 this._updateIconStyle();
+            } else if (key === 'reset-format') {
+                if (this._lastData) {
+                    this._updateDisplay(this._lastData);
+                }
             }
         });
 
@@ -324,6 +328,7 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
     }
 
     _updateDisplay(data) {
+        this._lastData = data;
         const fiveHour = data.five_hour?.utilization ?? 0;
         const sevenDay = data.seven_day?.utilization ?? 0;
 
@@ -338,15 +343,11 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
         this._updateProgressBar(this._sevenDayProgressBar, sevenDay);
 
         if (data.five_hour?.resets_at) {
-            this._fiveHourResetLabel.set_text(
-                `Resets in ${this._formatResetTime(data.five_hour.resets_at)}`
-            );
+            this._fiveHourResetLabel.set_text(this._getResetText(data.five_hour.resets_at));
         }
 
         if (data.seven_day?.resets_at) {
-            this._sevenDayResetLabel.set_text(
-                `Resets in ${this._formatResetTime(data.seven_day.resets_at)}`
-            );
+            this._sevenDayResetLabel.set_text(this._getResetText(data.seven_day.resets_at));
         }
     }
 
@@ -400,6 +401,35 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
             }
         } catch (e) {
             return '—';
+        }
+    }
+
+    _formatResetClock(isoString) {
+        try {
+            const resetDate = new Date(isoString);
+            const hours = String(resetDate.getHours()).padStart(2, '0');
+            const minutes = String(resetDate.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        } catch (e) {
+            return '—';
+        }
+    }
+
+    _getResetText(isoString) {
+        const mode = this._settings.get_string('reset-format');
+        const relative = this._formatResetTime(isoString);
+        const clock = this._formatResetClock(isoString);
+
+        if (relative === 'now') {
+            return 'Resets now';
+        }
+
+        if (mode === 'time') {
+            return `Resets at ${clock}`;
+        } else if (mode === 'both') {
+            return `Resets in ${relative} at ${clock}`;
+        } else {
+            return `Resets in ${relative}`;
         }
     }
 
