@@ -5,6 +5,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Soup from 'gi://Soup';
 
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -12,6 +13,11 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const API_URL = 'https://api.anthropic.com/api/oauth/usage';
+
+// St.BoxLayout has `orientation` since GNOME 48, and no longer has `vertical` in GNOME 51
+const VERTICAL = parseInt(Config.PACKAGE_VERSION) >= 48
+    ? { orientation: Clutter.Orientation.VERTICAL }
+    : { vertical: true };
 
 const ClaudeUsageIndicator = GObject.registerClass(
 class ClaudeUsageIndicator extends PanelMenu.Button {
@@ -144,9 +150,9 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
     _createMenu() {
         const fiveHourBox = new St.BoxLayout({
             style_class: 'claude-usage-section',
-            vertical: true,
+            ...VERTICAL,
         });
-        const fiveHourHeader = new St.BoxLayout({ vertical: false });
+        const fiveHourHeader = new St.BoxLayout();
         const fiveHourLabel = new St.Label({
             text: '5-Hour Usage',
             style_class: 'claude-section-title',
@@ -187,9 +193,9 @@ class ClaudeUsageIndicator extends PanelMenu.Button {
 
         const sevenDayBox = new St.BoxLayout({
             style_class: 'claude-usage-section',
-            vertical: true,
+            ...VERTICAL,
         });
-        const sevenDayHeader = new St.BoxLayout({ vertical: false });
+        const sevenDayHeader = new St.BoxLayout();
         const sevenDayLabel = new St.Label({
             text: '7-Day Usage',
             style_class: 'claude-section-title',
